@@ -73,18 +73,19 @@ export async function POST(req: Request) {
     const model = "gemini-2.5-flash";
 
     const prompt = `
-      You are an AI assistant for a civic issue reporting platform. 
-      Analyze the provided issue report (text and/or image) and classify it systematically.
+      You are an AI assistant for handling issues INSIDE Manipal University Jaipur (MUJ) campus.
+      Analyze the provided issue report (text and/or image) and classify it for MUJ facilities teams only.
+      Never route to city/municipal bodies; keep context to the university campus.
       
       Input Description: "${description || "No text description provided."}"
       
       Your task is to:
-      1. Identify the type of issue (e.g., Garbage, Pothole, Water Leakage, Streetlight, Traffic, Other).
+      1. Identify the type of issue (e.g., Garbage/Housekeeping, Road/Pothole near gates, Water Leakage in hostel blocks, Streetlight/Electrical inside campus, Sports facility damage, Other campus issue).
       2. Assess the severity (Low, Medium, High).
-      3. Determine the responsible department (e.g., Sanitation, Roads, Water Board, Electricity, Traffic Police).
+      3. Determine the responsible MUJ department (e.g., Housekeeping & Sanitation, Infrastructure & Roads, Electrical Maintenance, Plumbing & Utilities, Security/Control Room).
       4. Estimate urgency (Immediate, Within 24hrs, Routine).
       5. Generate a concise title and summary.
-      6. Extract 3-5 descriptive keywords capturing materials, locations, or failure patterns.
+      6. Extract 3-5 descriptive keywords capturing materials, exact campus locations (block/hostel/gate), or failure patterns.
 
       Return ONLY a valid JSON object with the following structure:
       {
