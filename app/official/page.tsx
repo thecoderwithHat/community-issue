@@ -119,8 +119,7 @@ function OfficialContent() {
   const priorityQueue = useMemo(
     () =>
       [...issues]
-        .sort((a, b) => severityRank[b.severity] - severityRank[a.severity])
-        .slice(0, 4),
+        .sort((a, b) => severityRank[b.severity] - severityRank[a.severity]),
     [issues]
   );
 
@@ -279,11 +278,11 @@ function OfficialContent() {
             </div>
 
             {/* Priority Queue Card */}
-            <div className="rounded-3xl border border-slate-800 bg-slate-900/50 backdrop-blur-sm p-6 md:p-8 shadow-xl">
+            <div className="rounded-3xl border border-slate-800 bg-slate-900/50 backdrop-blur-sm p-6 md:p-8 shadow-xl flex flex-col max-h-[600px]">
               <p className="text-sm font-semibold text-cyan-400">Priority Queue</p>
               <h2 className="text-xl sm:text-2xl font-bold text-white">Severity-based Routing</h2>
 
-              <div className="mt-6 space-y-4">
+              <div className="mt-6 space-y-4 flex-1 overflow-y-auto pr-2 custom-scrollbar">
                 {loadingIssues ? (
                   <div className="flex h-32 items-center justify-center gap-3 text-slate-400">
                     <Loader2 className="h-5 w-5 animate-spin" />
