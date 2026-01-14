@@ -23,12 +23,16 @@ function ReportContent() {
     Submitted: "bg-slate-800 text-slate-300 border-slate-700",
     "In Progress": "bg-amber-500/10 text-amber-400 border-amber-500/20",
     Resolved: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+    Assigned: "bg-amber-700/10 text-amber-300 border-amber-700/20",
+    Closed: "bg-slate-700/10 text-slate-400 border-slate-700/20",
   };
 
   const timelineDotStyles: Record<ComplaintStatus, string> = {
     Submitted: "bg-slate-600",
     "In Progress": "bg-amber-500",
     Resolved: "bg-emerald-500",
+    Assigned: "bg-amber-600",
+    Closed: "bg-slate-700",
   };
 
   const formatTimelineTime = (timestamp: string | null) => {
