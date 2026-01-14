@@ -45,8 +45,10 @@ function OfficialContent() {
   const [issues, setIssues] = useState<IssueReport[]>([]);
   const [loadingIssues, setLoadingIssues] = useState(true);
   const [selectedIssue, setSelectedIssue] = useState<IssueReport | null>(null);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [statusError, setStatusError] = useState<string | null>(null);
 
-  const fetchIssues = async () => {
+  const fetchIssues = useCallback(async () => {
     try {
       setLoadingIssues(true);
       const res = await fetch("/api/queue");
@@ -78,11 +80,46 @@ function OfficialContent() {
     } finally {
       setLoadingIssues(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchIssues();
-  }, []);
+  }, [fetchIssues]);
+
+  const updateIssueStatus = useCallback(
+    async (complaintId: string, nextStatus: "Assigned" | "Resolved" | "Closed") => {
+      try {
+        setUpdatingStatus(true);
+        setStatusError(null);
+
+        const res = await fetch("/api/queue/update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ complaintId, status: nextStatus }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to update status");
+        }
+
+        setIssues((prev) =>
+          prev.map((issue) =>
+            issue.id === complaintId ? { ...issue, status: nextStatus } : issue
+          )
+        );
+        setSelectedIssue((prev) => (prev ? { ...prev, status: nextStatus } : prev));
+        
+        // Refetch issues to ensure consistency
+        await fetchIssues();
+      } catch (err) {
+        setStatusError(err instanceof Error ? err.message : "Failed to update status");
+      } finally {
+        setUpdatingStatus(false);
+      }
+    },
+    [fetchIssues]
+  );
 
   const clusterIssues = useCallback((issues: IssueReport[]): IssueCluster[] => {
     const map = new Map<string, IssueCluster>();
@@ -374,7 +411,31 @@ function OfficialContent() {
                   </div>
                   <div className="rounded-2xl bg-slate-950/50 border border-slate-800 p-4">
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Status</p>
-                    <p className="text-sm font-medium text-slate-200">{selectedIssue.status}</p>
+                    <div className="space-y-2">
+                      <select
+                        value={selectedIssue.status}
+                        onChange={(e) => {
+                          const next = e.target.value as "Assigned" | "Resolved" | "Closed";
+                          updateIssueStatus(selectedIssue.id, next);
+                        }}
+                        disabled={updatingStatus}
+                        className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 disabled:opacity-60"
+                      >
+                        {/* Keep current value safe even if it comes back as Submitted/In Progress */}
+                        {!["Assigned", "Resolved", "Closed"].includes(selectedIssue.status) && (
+                          <option value={selectedIssue.status}>{selectedIssue.status}</option>
+                        )}
+                        <option value="Assigned">Assigned</option>
+                        <option value="Resolved">Resolved</option>
+                        <option value="Closed">Closed</option>
+                      </select>
+                      {statusError && (
+                        <p className="text-xs text-red-400">{statusError}</p>
+                      )}
+                      {updatingStatus && (
+                        <p className="text-xs text-slate-400">Updating status…</p>
+                      )}
+                    </div>
                   </div>
                   <div className="rounded-2xl bg-slate-950/50 border border-slate-800 p-4">
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Location</p>

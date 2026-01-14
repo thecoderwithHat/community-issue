@@ -1,6 +1,6 @@
 export type IssueSeverity = "Low" | "Medium" | "High";
 export type IssueUrgency = "Immediate" | "Within 24hrs" | "Routine";
-export type ComplaintStatus = "Submitted" | "In Progress" | "Resolved";
+export type ComplaintStatus = "Submitted" | "Assigned" | "In Progress" | "Resolved" | "Closed";
 
 export interface ComplaintHistoryEntry {
   status: ComplaintStatus;
@@ -39,7 +39,7 @@ export interface IssueReport {
   issueType: string;
   severity: IssueSeverity;
   urgency: IssueUrgency;
-  status: "Submitted" | "In Progress" | "Resolved";
+  status: "Submitted" | "Assigned" | "In Progress" | "Resolved" | "Closed";
   location: string;
   coordinates: { lat: number; lng: number };
   reportedAt: string;

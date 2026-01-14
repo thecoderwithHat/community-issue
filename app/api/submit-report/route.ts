@@ -30,21 +30,35 @@ export async function POST(req: Request) {
       location
     );
 
-    // Create the issue document
+    if (!analysis.complaintId) {
+      return NextResponse.json(
+        { error: "Missing complaintId on analysis" },
+        { status: 400 }
+      );
+    }
+
+    const submittedAt = new Date().toISOString();
+    const initialStatus = (analysis.status as string) || "Submitted";
+
+    // Create/update the issue document using complaintId as document id.
+    // This keeps it consistent with the priority queue lookup (which fetches issues by complaintId).
     const issueData = {
       analysis: {
         ...analysis,
         routing: routingData,
+        status: initialStatus,
       },
       location,
       userId: userId || null,
       userEmail: userEmail || null,
-      submittedAt: new Date().toISOString(),
-      status: "Submitted",
+      submittedAt,
+      status: initialStatus,
     };
 
-    // Save to Firestore
-    const docRef = await adminDb.collection("issues").add(issueData);
+    await adminDb
+      .collection("issues")
+      .doc(analysis.complaintId)
+      .set(issueData, { merge: true });
 
     // Add to priority queue with priority and escalation info
     await addToQueue(
@@ -56,7 +70,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      complaintId: docRef.id,
+      complaintId: analysis.complaintId,
       message: "Report submitted successfully",
       routing: routingData,
     });

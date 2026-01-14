@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import Image from 'next/image';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import Navbar from '@/components/Navbar';
 import { auth, db } from '@/lib/firebase';
-import { collection, query, where, getDocs, orderBy } from 'firebase/firestore';
+import { collection, query, where, getDocs } from 'firebase/firestore';
 import { IssueAnalysis } from '../types';
 // Note: We'll infer the type from the data or define a local interface that matches what we're saving
 import { User, Mail, Calendar, MapPin, Clock, AlertCircle, CheckCircle2, Timer } from 'lucide-react';
@@ -25,25 +25,11 @@ function DashboardContent() {
   const [loading, setLoading] = useState(true);
   const [selectedIssue, setSelectedIssue] = useState<IssueData | null>(null);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      if (currentUser) {
-        fetchIssues(currentUser.uid);
-      } else {
-        setLoading(false);
-      }
-    });
-
-    return () => unsubscribe();
-  }, []);
-
-  const fetchIssues = async (userId: string) => {
+  const fetchIssues = useCallback(async (userId: string) => {
     try {
       const q = query(
         collection(db, "issues"), 
         where("userId", "==", userId)
-        // Note: Composite index might be needed for orderBy with where, so we sort client-side for now
       );
       
       const querySnapshot = await getDocs(q);
@@ -52,7 +38,10 @@ function DashboardContent() {
         const data = doc.data();
         issuesList.push({
           id: doc.id,
-          ...data
+          analysis: data.analysis,
+          location: data.location,
+          submittedAt: data.submittedAt,
+          status: data.status || "Submitted",
         } as IssueData);
       });
 
@@ -65,10 +54,35 @@ function DashboardContent() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const activeIssues = issues.filter(i => i.status !== 'Resolved');
-  const historyIssues = issues.filter(i => i.status === 'Resolved');
+  // Set up auth listener
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      if (currentUser) {
+        fetchIssues(currentUser.uid);
+      } else {
+        setLoading(false);
+      }
+    });
+
+    return () => unsubscribe();
+  }, [fetchIssues]);
+
+  // Set up auto-refresh interval (separate effect)
+  useEffect(() => {
+    if (!user) return;
+
+    const interval = setInterval(() => {
+      fetchIssues(user.uid);
+    }, 3000); // Refresh every 3 seconds
+
+    return () => clearInterval(interval);
+  }, [user, fetchIssues]);
+
+  const activeIssues = issues.filter((issue) => !["Resolved", "Closed"].includes(issue.status));
+  const historyIssues = issues.filter((issue) => ["Resolved", "Closed"].includes(issue.status));
 
   const formatDate = (isoString: string) => {
     return new Date(isoString).toLocaleDateString(undefined, {
