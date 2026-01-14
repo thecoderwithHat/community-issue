@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import Navbar from '@/components/Navbar';
 import { auth, db } from '@/lib/firebase';
-import { collection, query, where, getDocs } from 'firebase/firestore';
+import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { IssueAnalysis } from '../types';
 // Note: We'll infer the type from the data or define a local interface that matches what we're saving
 import { User, Mail, Calendar, MapPin, Clock, AlertCircle, CheckCircle2, Timer } from 'lucide-react';
@@ -25,61 +25,65 @@ function DashboardContent() {
   const [loading, setLoading] = useState(true);
   const [selectedIssue, setSelectedIssue] = useState<IssueData | null>(null);
 
-  const fetchIssues = useCallback(async (userId: string) => {
-    try {
-      const q = query(
-        collection(db, "issues"), 
-        where("userId", "==", userId)
-      );
-      
-      const querySnapshot = await getDocs(q);
-      const issuesList: IssueData[] = [];
-      querySnapshot.forEach((doc) => {
-        const data = doc.data();
-        issuesList.push({
-          id: doc.id,
-          analysis: data.analysis,
-          location: data.location,
-          submittedAt: data.submittedAt,
-          status: data.status || "Submitted",
-        } as IssueData);
-      });
-
-      // Sort by submittedAt descending
-      issuesList.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
-      
-      setIssues(issuesList);
-    } catch (error) {
-      console.error("Error fetching issues:", error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   // Set up auth listener
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
-      if (currentUser) {
-        fetchIssues(currentUser.uid);
-      } else {
+      if (!currentUser) {
         setLoading(false);
+        setIssues([]);
       }
     });
 
     return () => unsubscribe();
-  }, [fetchIssues]);
+  }, []);
 
-  // Set up auto-refresh interval (separate effect)
+  // Set up real-time listener for issues when user is authenticated
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      return;
+    }
+    
+    const q = query(
+      collection(db, "issues"), 
+      where("userId", "==", user.uid)
+    );
 
-    const interval = setInterval(() => {
-      fetchIssues(user.uid);
-    }, 3000); // Refresh every 3 seconds
+    const unsubscribeSnapshot = onSnapshot(
+      q, 
+      (querySnapshot) => {
+        console.log("Real-time update received, documents:", querySnapshot.size);
+        const issuesList: IssueData[] = [];
+        querySnapshot.forEach((doc) => {
+          const data = doc.data();
+          console.log("Issue data:", doc.id, data);
+          issuesList.push({
+            id: doc.id,
+            analysis: data.analysis,
+            location: data.location,
+            submittedAt: data.submittedAt,
+            status: data.status || "Submitted",
+          } as IssueData);
+        });
 
-    return () => clearInterval(interval);
-  }, [user, fetchIssues]);
+        // Sort by submittedAt descending
+        issuesList.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+        
+        console.log("Setting issues:", issuesList);
+        setIssues(issuesList);
+        setLoading(false);
+      }, 
+      (error) => {
+        console.error("Error in real-time listener:", error);
+        setLoading(false);
+      }
+    );
+
+    return () => {
+      console.log("Cleaning up real-time listener");
+      unsubscribeSnapshot();
+    };
+  }, [user]);
 
   const activeIssues = issues.filter((issue) => !["Resolved", "Closed"].includes(issue.status));
   const historyIssues = issues.filter((issue) => ["Resolved", "Closed"].includes(issue.status));
