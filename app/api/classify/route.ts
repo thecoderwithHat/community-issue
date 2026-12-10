@@ -1,3 +1,4 @@
+// Accepts issue text and images, requests Gemini classification, and creates tracking data.
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { routeIssueDynamic } from "@/lib/routingDb";

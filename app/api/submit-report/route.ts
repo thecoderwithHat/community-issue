@@ -1,3 +1,4 @@
+// Persists a confirmed citizen report and places it into the priority queue.
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebaseAdmin";
 import { addToQueue } from "@/lib/priorityQueue";

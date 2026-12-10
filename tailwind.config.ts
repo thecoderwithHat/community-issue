@@ -1,3 +1,4 @@
+// Tailwind content discovery and custom animation configuration.
 import type { Config } from "tailwindcss";
 
 export default {

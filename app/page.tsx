@@ -1,5 +1,6 @@
 "use client";
 
+// Public landing page for introducing the reporting platform and its features.
 import Link from "next/link";
 import { ArrowRight, CheckCircle, Users, Zap, Shield } from "lucide-react";
 import Navbar from "@/components/Navbar";

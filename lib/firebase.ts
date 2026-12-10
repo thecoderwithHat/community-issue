@@ -1,3 +1,4 @@
+// Initializes and exports the browser-side Firebase authentication and Firestore clients.
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";

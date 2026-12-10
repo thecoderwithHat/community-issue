@@ -1,5 +1,6 @@
 "use client";
 
+// Responsive application navigation with authentication and role-aware links.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";

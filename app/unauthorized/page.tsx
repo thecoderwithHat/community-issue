@@ -1,5 +1,6 @@
 "use client";
 
+// Access-denied screen that directs users back to an allowed area.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";

@@ -1,5 +1,6 @@
 "use client";
 
+// Shared login and signup experience for email/password and Google authentication.
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";

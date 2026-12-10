@@ -1,3 +1,4 @@
+// Returns prioritized queue entries and optional department-filtered statistics.
 import { NextResponse } from "next/server";
 import {
   getQueuedIssues,

@@ -1,3 +1,4 @@
+// Initializes and exports the server-side Firebase Admin SDK and Firestore client.
 import { getApps, initializeApp, cert, App } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 export { Timestamp } from "firebase-admin/firestore";

@@ -1,3 +1,4 @@
+// Loads Firestore routing rules and converts issue metadata into prioritized routes.
 import { adminDb } from "./firebaseAdmin";
 import type { IssueRouting } from "@/app/types";
 

@@ -1,5 +1,6 @@
 "use client";
 
+// Resident dashboard showing real-time active reports and resolved history.
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import ProtectedRoute from '@/components/ProtectedRoute';

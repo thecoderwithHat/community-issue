@@ -1,5 +1,6 @@
 "use client";
 
+// Official operations dashboard for triage, clustering, status updates, and summaries.
 import { useEffect, useMemo, useState, useCallback } from "react";
 import {
   AlertTriangle,

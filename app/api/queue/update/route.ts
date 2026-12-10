@@ -1,3 +1,4 @@
+// Applies queue status transitions and keeps complaint history in Firestore synchronized.
 import { NextResponse } from "next/server";
 import { updateQueueStatus, escalateIssue } from "@/lib/priorityQueue";
 import { adminDb } from "@/lib/firebaseAdmin";

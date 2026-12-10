@@ -1,3 +1,4 @@
+// Shared domain types used across reporting, routing, and dashboard features.
 export type IssueSeverity = "Low" | "Medium" | "High";
 export type IssueUrgency = "Immediate" | "Within 24hrs" | "Routine";
 export type ComplaintStatus = "Submitted" | "Assigned" | "In Progress" | "Resolved" | "Closed";

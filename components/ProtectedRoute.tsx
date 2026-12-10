@@ -1,5 +1,6 @@
 "use client";
 
+// Authentication and role guard for pages that require a signed-in user.
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";

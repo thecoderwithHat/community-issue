@@ -1,5 +1,6 @@
 "use client";
 
+// Citizen-facing workflow for capturing, analyzing, and submitting issue reports.
 import Image from "next/image";
 import { useState, useRef } from "react";
 import { Camera, Mic, MapPin, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";

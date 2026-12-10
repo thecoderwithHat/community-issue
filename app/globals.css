@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* Application-wide theme variables and browser rendering defaults. */
 :root {
   --background: #ffffff;
   --foreground: #171717;

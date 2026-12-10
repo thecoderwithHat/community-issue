@@ -1,3 +1,4 @@
+// Provides protected setup and inspection endpoints for routing configurations.
 import { NextResponse } from "next/server";
 import {
   fetchRouteConfigs,

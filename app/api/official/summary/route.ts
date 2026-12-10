@@ -1,3 +1,4 @@
+// Generates a concise AI operations brief from an official dashboard issue payload.
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 import type { AuthoritySummary, IssueReport } from "@/app/types";

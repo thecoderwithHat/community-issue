@@ -1,3 +1,4 @@
+// Firestore-backed queue operations, ordering, escalation, and aggregate statistics.
 import { adminDb } from "./firebaseAdmin";
 import { Timestamp } from "firebase-admin/firestore";
 import type { Query } from "firebase-admin/firestore";

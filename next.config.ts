@@ -1,3 +1,4 @@
+// Next.js application configuration, including approved remote image hosts.
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {

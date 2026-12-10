@@ -1,5 +1,6 @@
 "use client";
 
+// Live priority queue view with statistics and status-update controls.
 import { useCallback, useEffect, useState } from "react";
 import {
   ArrowUp,

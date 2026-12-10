@@ -1,3 +1,4 @@
+// Provides campus-specific, stateless issue routing templates.
 import type { IssueRouting } from "@/app/types";
 
 type Coordinates = { lat: number; lng: number } | null | undefined;
