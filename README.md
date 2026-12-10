@@ -39,8 +39,8 @@ An AI-powered campus and civic issue reporting and resolution tracking platform 
 | **Language** | TypeScript | `^5` |
 | **Styling & Icons** | Tailwind CSS & Lucide React | `^4` / `^0.562.0` |
 | **AI Model & SDK** | Google Gemini (`gemini-3.5-flash-lite`) via `@google/genai` | `^1.35.0` |
-| **Client Auth & Realtime DB** | Firebase JS SDK (Auth + Cloud Firestore) | `^12.7.0` |
-| **Server-Side Persistence** | Firebase Admin SDK | `^13.6.0` |
+| **Client Auth & Realtime DB** | Firebase JS SDK (Auth + Cloud Firestore `issues`/`users`) | `^12.7.0` |
+| **Server-Side Persistence** | MongoDB (`mongodb`) & Firebase Admin SDK | `^13.6.0` (Admin) |
 | **Analytics** | Vercel Web Analytics (`@vercel/analytics`) | `^1.6.1` |
 
 ---
@@ -55,11 +55,15 @@ flowchart LR
     U -->|POST /api/classify| CL["Classify API<br/>(app/api/classify)"]
     CL -->|generateContent| GM["Google Gemini<br/>gemini-3.5-flash-lite"]
     CL -->|routeIssueDynamic| RD["Dynamic Routing<br/>(lib/routingDb.ts)"]
-    CL -->|Write Issue & Queue| AD["Firebase Admin SDK<br/>(lib/firebaseAdmin.ts)"]
+    RD -->|routeConfigs / severityConfigs| MDB["MongoDB<br/>(lib/mongodb.ts)"]
+    CL -->|Write Issue| AD["Firebase Admin SDK<br/>(lib/firebaseAdmin.ts)"]
+    CL -->|addToQueue| PQ["Priority Queue<br/>(lib/priorityQueue.ts)"]
+    PQ -->|issueQueue| MDB
     AD --> FA
     U -->|POST /api/official/summary| SM["Summary API<br/>(app/api/official/summary)"]
     SM -->|generateContent| GM
     U -->|GET/POST /api/queue*| Q["Queue APIs<br/>(/api/queue, /api/queue/update)"]
+    Q --> PQ
     Q --> AD
 ```
 
@@ -94,9 +98,10 @@ community-issue/
 └── lib/
     ├── firebase.ts                      # Firebase client initialization
     ├── firebaseAdmin.ts                 # Firebase Admin SDK initialization
-    ├── priorityQueue.ts                 # Priority queue helpers
+    ├── mongodb.ts                       # Serverless-safe MongoDB connection singleton
+    ├── priorityQueue.ts                 # MongoDB-backed priority queue helpers
     ├── routing.ts                       # Static/fallback routing helpers
-    └── routingDb.ts                     # Firestore-backed dynamic routing
+    └── routingDb.ts                     # MongoDB-backed dynamic routing
 ```
 
 For extended API contracts, Firestore schemas, and implementation notes, see [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md).
@@ -145,6 +150,10 @@ For extended API contracts, Firestore schemas, and implementation notes, see [do
 
    # Optional: Token to protect /api/admin/init-routing
    ADMIN_INIT_TOKEN=your_admin_init_token
+
+   # MongoDB (Priority Queue & Dynamic Routing Configs)
+   MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/?retryWrites=true&w=majority
+   MONGODB_DB=community_issue
    ```
 
 ---
