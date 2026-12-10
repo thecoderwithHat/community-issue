@@ -99,42 +99,37 @@ export async function POST(req: Request) {
       }
     `;
 
-    type PromptPart = { type: 'text'; text: string };
-    type ImagePart = { type: 'image'; data: string; mime_type: string };
+    type TextPart = { text: string };
+    type InlineDataPart = { inlineData: { data: string; mimeType: string } };
 
-    const input: Array<PromptPart | ImagePart> = [
+    const parts: Array<TextPart | InlineDataPart> = [
       {
-        type: 'text',
-        text: prompt
-      }
+        text: prompt,
+      },
     ];
 
     if (image) {
-      // Expecting base64 string
-      // Simple check to strip data url prefix if present
-      const base64Data = image.split(',').pop();
+      // Expecting base64 string; strip data url prefix if present
+      const base64Data = image.split(",").pop();
+      const mimeMatch = image.match(/^data:([^;]+);base64,/);
+      const mimeType = mimeMatch ? mimeMatch[1] : "image/jpeg";
 
       if (base64Data) {
-        input.push({
-          type: 'image',
-          data: base64Data,
-          mime_type: "image/jpeg", // simplistic assumption for demo, in prod send mimeType
+        parts.push({
+          inlineData: {
+            data: base64Data,
+            mimeType,
+          },
         });
       }
     }
 
-    const interaction = await ai.interactions.create({
-      model: model,
-      input: input
+    const response = await ai.models.generateContent({
+      model,
+      contents: [{ role: "user", parts }],
     });
 
-    let text = '';
-    for (const output of interaction.outputs!) {
-      if (output.type === 'text') {
-        text = output.text || '';
-        break;
-      }
-    }
+    const text = response.text || "";
 
     console.log("Gemini response:", text);
 
