@@ -70,7 +70,7 @@ export async function POST(req: Request) {
     }
 
     const ai = new GoogleGenAI({ apiKey });
-    const model = "gemini-2.5-flash";
+    const model = "gemini-3.5-flash-lite";
 
     const prompt = `
       You are an AI assistant for handling issues INSIDE Manipal University Jaipur (MUJ) campus.
